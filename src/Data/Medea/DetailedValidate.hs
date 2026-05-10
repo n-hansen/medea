@@ -104,8 +104,8 @@ instance Monoid ValidationComp where
   mempty = ValidationM . rws $ \_ s -> (Left EmptyError :< NullF, s, ())
 
 
-validate' :: Schema -> ByteString -> Either String ValidatedJSON'
-validate' scm bs = go <$> eitherDecodeStrict bs
+validate' :: Schema -> Value -> ValidatedJSON'
+validate' scm = go
   where
     go v = fst . evalRWS (runValidationM . checkTypes $ v) scm $ (initialSet, Nothing)
     initialSet = singleton . CustomNode . identFromReserved $ RStart

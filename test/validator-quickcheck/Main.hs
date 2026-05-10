@@ -2,7 +2,8 @@
 
 module Main where
 
-import Data.Aeson (Array, Object, ToJSON, Value, Value (..), encode)
+import Control.Comonad.Cofree (leaves)
+import Data.Aeson (Array, Object, ToJSON, toJSON, Value, Value (..), encode)
 import Data.Aeson.Arbitrary
   ( ObjGenOpts (..),
     arbitraryArray,
@@ -17,12 +18,13 @@ import Data.Aeson.Arbitrary
   )
 import Data.ByteString.Lazy (toStrict)
 import Data.Either (isLeft, isRight)
-import Data.HashMap.Strict (filterWithKey, lookup)
-import Data.Medea (Schema, loadSchemaFromFile, validate)
+import Data.Medea (Schema, ValidatedJSON(..), loadSchemaFromFile, validate)
+import Data.Medea.DetailedValidate (validate')
 import Data.Text (Text)
 import qualified Data.Aeson.Key as AK
 import qualified Data.Aeson.KeyMap as KM
 import qualified Data.Vector as V
+import Lens.Micro.GHC ((^..), _Left)
 import Test.Hspec (Spec, describe, hspec, it, parallel, runIO, shouldNotSatisfy)
 import Test.Hspec.Core.Spec (SpecM)
 import Test.QuickCheck ((==>), Gen, Property, arbitrary, forAll, property)
@@ -246,18 +248,21 @@ testAny :: FilePath -> Spec
 testAny fp = do
   scm <- loadAndParse $ prependTestDir fp
   it ("Should validate anything: " ++ fp) (validationSuccess arbitraryValue (const True) scm)
+  it ("Should match on detailed validation: " ++ fp) (detailedValidationMatches arbitraryValue scm)
 
 testSingular :: FilePath -> String -> (Value -> Bool) -> Spec
 testSingular fp name p = do
   scm <- loadAndParse $ prependTestDir fp
   it ("Should validate " ++ name ++ "s: " ++ fp) (validationSuccess arbitraryValue p scm)
   it ("Should not validate non-" ++ name ++ "s: " ++ fp) (validationFail arbitraryValue (not . p) scm)
+  it ("Should match on detailed validation: " ++ fp) (detailedValidationMatches arbitraryValue scm)
 
 testObject :: ObjTestParams -> Spec
 testObject (ObjTestParams opts fp p extraPred) = do
   scm <- loadAndParse $ prependTestDir fp
   it ("Should validate valid objects" ++ ": " ++ fp) (validationSuccess gen p' scm)
   it ("Should not validate invalid objects" ++ ": " ++ fp) (validationFail gen (not . p') scm)
+  it ("Should match on detailed validation: " ++ fp) (detailedValidationMatches gen scm)
   where
     gen = arbitraryObj opts
     p' = p .&& makeMapPred opts extraPred
@@ -267,6 +272,7 @@ testList (ListTestParams opts fp pTypes pLen) = do
   scm <- loadAndParse $ prependTestDir fp
   it ("Should validate valid lists" ++ ": " ++ fp) (validationSuccess gen p scm)
   it ("Should not validate invalid lists" ++ ": " ++ fp) (validationFail gen (not . p) scm)
+  it ("Should match on detailed validation: " ++ fp) (detailedValidationMatches gen scm)
   where
     gen = arbitraryArray opts
     p = all pTypes .&& pLen
@@ -276,6 +282,7 @@ testTuple (TupleTestParams opts fp preds) = do
   scm <- loadAndParse $ prependTestDir fp
   it ("Should validate valid tuples" ++ ": " ++ fp) (validationSuccess gen p scm)
   it ("Should not validate invalid tuples" ++ ": " ++ fp) (validationFail gen (not . p) scm)
+  it ("Should match on detailed validation: " ++ fp) (detailedValidationMatches gen scm)
   where
     gen = arbitraryArray opts
     p arr = (and . zipWith ($) preds . V.toList $ arr) && (V.length arr == length preds)
@@ -291,6 +298,16 @@ validationFail :: (ToJSON a, Show a) => Gen a -> (a -> Bool) -> Schema -> Proper
 validationFail gen p scm = property $ forAll gen prop
   where
     prop v = p v ==> isLeft . validate scm . toStrict . encode $ v
+
+detailedValidationMatches :: (ToJSON a, Show a) => Gen a -> Schema -> Property
+detailedValidationMatches gen scm = property $ forAll gen $ \v ->
+  let encoded = toStrict . encode $ v
+      validated = validate scm encoded
+      validated' = validate' scm . toJSON $ v
+  in case validated of
+    Right (ValidatedJSON tree) -> fmap Right tree == validated'
+    Left err -> err `elem` (validated' ^.. leaves . _Left)
+
 
 -- Returns true iff the value is an object with the given property and the
 -- property-value satisfies the predicate.

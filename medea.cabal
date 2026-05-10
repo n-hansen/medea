@@ -57,7 +57,9 @@ common test-common
 
 library
   import:          lang-common
-  exposed-modules: Data.Medea
+  exposed-modules:
+    Data.Medea
+    Data.Medea.DetailedValidate
   other-modules:
     Data.Medea.Analysis
     Data.Medea.JSONType
@@ -119,7 +121,9 @@ test-suite quickcheck-validator
   build-depends:
     , aeson
     , bytestring
+    , free                  ^>=5.2
     , hspec-core            >=2.7.1    && <2.12
+    , microlens-ghc         ^>=0.4.12
     , QuickCheck            >=2.13.2   && <2.16
     , quickcheck-instances  ^>=0.3.22
     , text

@@ -58,7 +58,7 @@ module Data.Medea
     JSONType (..),
     SchemaInformation (..),
     ValidationError (..),
-    ValidatedJSON,
+    ValidatedJSON (..),
     toValue,
     validAgainst,
     validate,
