@@ -75,24 +75,27 @@ library
     Data.Medea.ValidJSON
 
   build-depends:
-    , aeson                 ^>=2.2.4
-    , algebraic-graphs      ^>=0.7
-    , bytestring            >= 0.11.5.2 && < 0.13
-    , containers            ^>=0.7
-    , deepseq               ^>=1.5.0.0
-    , free                  ^>=5.2
-    , hashable              >=1.2.7.0  && < 1.6
-    , megaparsec            >=8.0.0    && < 10.0.0
-    , microlens-ghc         ^>=0.4.12
-    , mtl                   ^>=2.3.1
-    , nonempty-containers   ^>=0.3.3.0
-    , parser-combinators    >=1.1.0    && < 2.0.0
-    , scientific            ^>= 0.3.6.2
-    , smash                 >= 0.1 && < 0.2
-    , text                  >= 2.0.2 && < 2.2
-    , unordered-containers  ^>=0.2.10.0
-    , vector                ^>=0.13.0.0
-    , vector-instances      ^>=3.4
+                    aeson                 ^>=2.2.4
+                , algebraic-graphs      ^>=0.7
+                , bytestring            >= 0.11.5.2 && < 0.13
+                , comonad               ^>= 5.0.10
+                , containers            ^>=0.7
+                , deepseq               ^>=1.5.0.0
+                , free                  ^>=5.2
+                , hashable              >=1.2.7.0  && < 1.6
+                , megaparsec            >=8.0.0    && < 10.0.0
+                , microlens-ghc         ^>=0.4.12
+                , mtl                   ^>=2.3.1
+                , nonempty-containers   ^>=0.3.3.0
+                , parser-combinators    >=1.1.0    && < 2.0.0
+                , scientific            ^>= 0.3.6.2
+                , smash                 >= 0.1 && < 0.2
+                , text                  >= 2.0.2 && < 2.2
+                , these ^>= 1.2.1
+                , unordered-containers  ^>=0.2.10.0
+                , vector                ^>=0.13.0.0
+                , vector-instances      ^>=3.4
+                , witherable ^>= 0.5
 
   hs-source-dirs:  src
 

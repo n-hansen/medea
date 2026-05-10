@@ -203,6 +203,8 @@ data ValidationError
       -- ^ The name of the specifying schema.
       !Value
       -- ^ The JSON chunk corresponding to the invalid array.
+  | -- | A nested schemata failed to validate.
+    NestedError
   | -- | This is a bug - please report it to us!
     ImplementationError
       {-# UNPACK #-} !Text -- some descriptive text
