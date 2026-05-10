@@ -25,7 +25,7 @@ data ValidJSONF a
   | StringF {-# UNPACK #-} !Text
   | ArrayF {-# UNPACK #-} !(Vector a)
   | ObjectF !(KM.KeyMap a)
-  deriving stock (Functor, Typeable, Data)
+  deriving stock (Functor, Typeable, Data, Show)
 
 instance Foldable ValidJSONF where
   {-# INLINE foldMap #-}
@@ -81,17 +81,17 @@ instance Show1 ValidJSONF where
   liftShowsPrec _ _ prec (NumberF n) = showsPrec prec n
   liftShowsPrec _ _ prec (StringF s) = showsPrec prec s
   liftShowsPrec f g prec (ArrayF v) = liftShowsPrec f g prec v
-  liftShowsPrec f _ _ (ObjectF hm) = 
-    showChar '{' . 
-    showMap . 
+  liftShowsPrec f _ _ (ObjectF hm) =
+    showChar '{' .
+    showMap .
     showChar '}'
-    where 
+    where
       showMap = KM.foldrWithKey showKV id hm
-      showKV k v next = 
-        showString (show k) . 
-        showString ": " . 
-        f 0 v . 
-        showString ", " . 
+      showKV k v next =
+        showString (show k) .
+        showString ": " .
+        f 0 v .
+        showString ", " .
         next
 
 instance Eq a => Eq (ValidJSONF a) where
