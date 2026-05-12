@@ -13,46 +13,29 @@
 
 module Data.Medea.DetailedValidate
   ( ValidatedJSON',
+    ValidJSONF(..),
     validate',
   ) where
 
-import Control.Applicative (Alternative (..))
 import Control.Comonad (extract)
 import Control.Comonad.Cofree (Cofree (..))
-import Control.DeepSeq (NFData (..))
-import Control.Monad (unless)
-import Control.Monad.Except (MonadError (..))
-import Control.Monad.IO.Class (MonadIO (..))
 import Control.Monad.RWS.Strict (RWS, rws, evalRWS, runRWS)
 import Control.Monad.Reader (MonadReader, asks)
 import Control.Monad.State.Strict (MonadState (..), gets)
-import Data.Aeson (Array, Object, Value (..), eitherDecodeStrict)
+import Data.Aeson (Array, Object, Value (..))
 import qualified Data.Aeson.Key as AK
 import qualified Data.Aeson.KeyMap as KM
-import qualified Data.ByteString as BS
-import Data.ByteString (ByteString)
 import Data.Can (Can (..))
-import Data.Coerce (coerce)
-import Data.Data (Data)
 import Data.Either (isRight)
-import Data.Foldable (asum, traverse_)
 import Data.Functor (($>))
-import Data.Hashable (Hashable (..))
 import qualified Data.Map.Strict as M
 import Data.Medea
   ( ValidationError(..),
     SchemaInformation(..),
   )
 import Data.Medea.Analysis (ArrayType (..), CompiledSchema (..), TypeNode (..), arrayBounds)
-import Data.Medea.JSONType (JSONType (..), typeOf)
-import Data.Medea.Loader
-  ( LoaderError (..),
-    buildSchema,
-    loadSchemaFromFile,
-    loadSchemaFromHandle,
-  )
+import Data.Medea.JSONType (typeOf)
 import Data.Medea.Parser.Primitive (Identifier (..), ReservedIdentifier (..), identFromReserved)
-import Data.Medea.Parser.Types (ParseError (..))
 import Data.Medea.Schema (Schema (..))
 import Data.Medea.ValidJSON (ValidJSONF (..))
 import qualified Data.Set as S
@@ -66,8 +49,6 @@ import Data.Set.NonEmpty
 import Data.Text (Text)
 import Data.These (These(..))
 import qualified Data.Vector as V
-import GHC.Generics (Generic)
-import System.IO (Handle)
 import Witherable (catMaybes)
 
 
